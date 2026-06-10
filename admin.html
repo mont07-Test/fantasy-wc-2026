@@ -62,7 +62,7 @@
     }
     label{display:block;font-size:12px;font-weight:600;color:var(--muted);
       text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px;}
-    input[type=text],input[type=number],input[type=password],select{
+    input[type=text],input[type=number],input[type=password],input[type=datetime-local],select{
       width:100%;padding:9px 11px;border-radius:6px;
       border:1px solid var(--border);background:var(--surface2);
       color:var(--text);font-size:14px;outline:none;
@@ -82,8 +82,7 @@
     .btn:hover{opacity:.85;}
     .btn-primary{background:var(--green);color:#fff;}
     .btn-danger{background:var(--red);color:#fff;}
-    .btn-ghost{background:transparent;color:var(--accent);
-      border:1px solid var(--accent);}
+    .btn-ghost{background:transparent;color:var(--accent);border:1px solid var(--accent);}
     .btn-gold{background:var(--gold);color:#000;}
     .btn-sm{padding:5px 10px;font-size:12px;}
     .btn-group{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
@@ -186,7 +185,7 @@
     <input type="password" id="loginPwd" placeholder="Admin password" />
     <button class="btn btn-primary" style="width:100%" onclick="doLogin()">Sign In</button>
     <div style="margin-top:12px;font-size:12px;color:var(--muted)">
-      First time? Default password is <code>admin123</code> — change it in Settings.
+      Default password is <code>admin123</code> — change it in Settings.
     </div>
   </div>
 </div>
@@ -269,7 +268,6 @@
     <div class="info-box">
       📋 Pre-populated with all 48 qualified WC 2026 teams based on FIFA rankings (June 2026).
       Host nations (USA, Mexico, Canada) are placed in Tier II per the league rules.
-      You can drag teams between tiers if needed.
     </div>
     <div id="tiers-content"></div>
     <div class="btn-group" style="margin-top:12px">
@@ -282,25 +280,18 @@
   <div class="panel" id="panel-entries">
     <div class="section-title">Add / Edit Entries</div>
     <div class="card" id="add-entry-form">
-      <div class="card-header"><div class="card-title" id="entry-form-title">Add New Entry</div></div>
+      <div class="card-header">
+        <div class="card-title" id="entry-form-title">Add New Entry</div>
+      </div>
+
       <div class="form-row">
         <label>Participant Name</label>
         <input type="text" id="e-name" placeholder="Full name" />
       </div>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
-        <div>
-          <label>Wild Card 1 (Tier I–IV)</label>
-          <select id="e-wc1"><option value="">— Select team —</option></select>
-        </div>
-        <div>
-          <label>Wild Card 2 (Tier II–IV)</label>
-          <select id="e-wc2"><option value="">— Select team —</option></select>
-        </div>
-      </div>
-
       <div class="info-box" style="margin-bottom:10px;font-size:12px">
-        Random teams are assigned during the Draw. You can also assign them manually below.
+        Wild card picks are submitted by participants at <b>/picks</b>. Random teams are assigned in the Draw tab.
+        You can optionally pre-assign random teams manually below.
       </div>
 
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
@@ -328,7 +319,9 @@
       </div>
     </div>
 
-    <div class="section-title" style="margin-top:20px">Current Entries <span id="entry-count" style="color:var(--muted);font-weight:400"></span></div>
+    <div class="section-title" style="margin-top:20px">
+      Current Entries <span id="entry-count" style="color:var(--muted);font-weight:400"></span>
+    </div>
     <div id="entries-table-wrap"></div>
   </div>
 
@@ -336,25 +329,21 @@
   <div class="panel" id="panel-picks">
     <div class="section-title">Wild Card Picks</div>
 
-    <!-- Lock status card -->
     <div class="card" id="picks-lock-card">
       <div class="card-header">
         <div>
           <div class="card-title">Picks Status</div>
           <div id="picks-lock-status" style="font-size:13px;margin-top:3px"></div>
         </div>
-        <div style="display:flex;gap:8px;align-items:center">
-          <button class="btn btn-danger" id="btn-lock-picks" onclick="togglePicksLock()"></button>
-        </div>
+        <button class="btn btn-danger" id="btn-lock-picks" onclick="togglePicksLock()"></button>
       </div>
 
       <div class="form-row" style="margin-top:8px">
         <label>First Match Kickoff (auto-lock deadline)</label>
-        <input type="datetime-local" id="s-first-match"
-               onchange="saveFirstMatchTime()"
+        <input type="datetime-local" id="s-first-match" onchange="saveFirstMatchTime()"
                style="width:auto;max-width:260px" />
         <div style="font-size:12px;color:var(--muted);margin-top:4px">
-          Picks will auto-lock at this time. Leave blank to only use manual lock.
+          Picks auto-lock at this time. Leave blank to only use manual lock.
         </div>
       </div>
 
@@ -363,7 +352,6 @@
       </div>
     </div>
 
-    <!-- Picks table -->
     <div class="section-title" style="margin-top:20px">
       Submitted Picks
       <span id="picks-summary" style="font-weight:400;color:var(--muted);margin-left:8px"></span>
@@ -395,7 +383,7 @@
         Assigns random teams to each entry in draw order. Existing random team assignments will be replaced.
       </p>
       <div class="warn-box" style="margin-bottom:10px">
-        ⚠️ Wild card picks must be saved before running the draw to check for duplicates.
+        ⚠️ Wild card picks must be submitted before running the draw to check for duplicates.
       </div>
       <button class="btn btn-primary" onclick="runDraw()">⚽ Run Random Draw</button>
     </div>
@@ -436,7 +424,6 @@ async function doLogin() {
   const pwd = document.getElementById('loginPwd').value;
   if (!pwd) return;
   adminPwd = pwd;
-  // Try to load league data (server validates pwd on writes, not reads)
   try {
     const r = await fetch('/api/league');
     if (!r.ok) throw new Error();
@@ -453,26 +440,23 @@ async function doLogin() {
    INIT
 ══════════════════════════════════════════════════════ */
 function initAdmin() {
-  if (!league.tiers) league.tiers = structuredClone(DEFAULT_TIERS);
-  if (!league.participants) league.participants = [];
-  if (!league.settings) league.settings = { name:'Fantasy World Cup 2026', entryFee:100, prizeFirst:70, prizeSecond:30 };
-  if (!league.drawOrder) league.drawOrder = [];
+  if (!league.tiers)        league.tiers = structuredClone(DEFAULT_TIERS);
+  if (!league.participants)  league.participants = [];
+  if (!league.settings)      league.settings = { name:'Fantasy World Cup 2026', entryFee:100, prizeFirst:70, prizeSecond:30 };
+  if (!league.drawOrder)     league.drawOrder = [];
 
-  // Populate settings form
-  document.getElementById('s-name').value = league.settings.name || '';
-  document.getElementById('s-fee').value  = league.settings.entryFee || 100;
-  document.getElementById('s-p1').value   = league.settings.prizeFirst || 70;
-  document.getElementById('s-p2').value   = league.settings.prizeSecond || 30;
+  document.getElementById('s-name').value    = league.settings.name || '';
+  document.getElementById('s-fee').value     = league.settings.entryFee || 100;
+  document.getElementById('s-p1').value      = league.settings.prizeFirst || 70;
+  document.getElementById('s-p2').value      = league.settings.prizeSecond || 30;
   document.getElementById('s-entries').value = league.participants.length;
 
   renderTiersUI();
   populateEntryDropdowns();
   renderEntriesTable();
   renderDrawOrderList();
-
   renderPicksTab();
 
-  // Tab navigation
   document.querySelectorAll('.tab').forEach(t => {
     t.addEventListener('click', () => {
       document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
@@ -574,10 +558,10 @@ function moveTeam(fromTier, teamIdx, toTier) {
 }
 
 function resetTiers() {
-  if (!confirm('Reset all tiers to defaults? This cannot be undone.')) return;
+  if (!confirm('Reset all tiers to defaults?')) return;
   league.tiers = structuredClone(DEFAULT_TIERS);
   renderTiersUI();
-  showToast('Tiers reset to defaults. Save to apply.');
+  showToast('Tiers reset. Save to apply.');
 }
 
 async function saveTiers() { await saveLeague(); }
@@ -596,61 +580,41 @@ function allTeams() {
 }
 
 function populateEntryDropdowns() {
-  const teams = allTeams();
-  const wc1 = document.getElementById('e-wc1');
-  const wc2 = document.getElementById('e-wc2');
-  const r1   = document.getElementById('e-r1');
-  const r2   = document.getElementById('e-r2');
-  const r3   = document.getElementById('e-r3');
-  const r4   = document.getElementById('e-r4');
+  const tiers = league.tiers || DEFAULT_TIERS;
+  const tierTeams = tier => (tiers[tier]||[]);
 
-  wc1.innerHTML = '<option value="">— Select team —</option>' +
-    teams.map(t => `<option value="${t.name}" data-tier="${t.tier}">[T${t.tier}] ${t.name}</option>`).join('');
-  wc2.innerHTML = '<option value="">— Select team —</option>' +
-    teams.filter(t=>t.tier>=2).map(t => `<option value="${t.name}" data-tier="${t.tier}">[T${t.tier}] ${t.name}</option>`).join('');
-
-  const tierTeams = tier => teams.filter(t=>t.tier===tier);
-  r1.innerHTML = '<option value="">— TBD —</option>' + tierTeams(1).map(t=>`<option>${t.name}</option>`).join('');
-  r2.innerHTML = '<option value="">— TBD —</option>' + tierTeams(2).map(t=>`<option>${t.name}</option>`).join('');
-  r3.innerHTML = '<option value="">— TBD —</option>' + tierTeams(3).map(t=>`<option>${t.name}</option>`).join('');
-  r4.innerHTML = '<option value="">— TBD —</option>' + tierTeams(4).map(t=>`<option>${t.name}</option>`).join('');
+  document.getElementById('e-r1').innerHTML = '<option value="">— TBD —</option>' + tierTeams(1).map(t=>`<option>${t}</option>`).join('');
+  document.getElementById('e-r2').innerHTML = '<option value="">— TBD —</option>' + tierTeams(2).map(t=>`<option>${t}</option>`).join('');
+  document.getElementById('e-r3').innerHTML = '<option value="">— TBD —</option>' + tierTeams(3).map(t=>`<option>${t}</option>`).join('');
+  document.getElementById('e-r4').innerHTML = '<option value="">— TBD —</option>' + tierTeams(4).map(t=>`<option>${t}</option>`).join('');
 }
 
 function saveEntry() {
   const name = document.getElementById('e-name').value.trim();
-  const wc1  = document.getElementById('e-wc1').value;
-  const wc2  = document.getElementById('e-wc2').value;
-  const r1   = document.getElementById('e-r1').value;
-  const r2   = document.getElementById('e-r2').value;
-  const r3   = document.getElementById('e-r3').value;
-  const r4   = document.getElementById('e-r4').value;
-
   if (!name) { showToast('❌ Name is required', true); return; }
-  if (!wc1 || !wc2) { showToast('❌ Both wild cards are required', true); return; }
 
-  // Validate WC2 is not Tier I
-  const wc2Tier = getTeamTier(wc2);
-  if (wc2Tier === 1) { showToast('❌ Wild Card 2 must be from Tier II–IV', true); return; }
+  const r1 = document.getElementById('e-r1').value;
+  const r2 = document.getElementById('e-r2').value;
+  const r3 = document.getElementById('e-r3').value;
+  const r4 = document.getElementById('e-r4').value;
 
-  // Validate no duplicate random+wildcard within same entry
-  const pickedTeams = [wc1, wc2, r1, r2, r3, r4].filter(Boolean);
-  const unique = new Set(pickedTeams);
-  if (unique.size !== pickedTeams.length) {
-    showToast('❌ Duplicate team detected in this entry', true); return;
+  // Check for duplicate random team assignments within this entry
+  const randoms = [r1, r2, r3, r4].filter(Boolean);
+  if (new Set(randoms).size !== randoms.length) {
+    showToast('❌ Duplicate random team detected', true); return;
   }
 
   const entry = {
     id: editingEntryId || Date.now().toString(),
     name,
-    wildcards: {
-      wc1, wc1Tier: getTeamTier(wc1),
-      wc2, wc2Tier: wc2Tier,
-    },
+    wildcards: editingEntryId
+      ? (league.participants.find(p => p.id === editingEntryId)?.wildcards || null)
+      : null,
     randomTeams: {
-      tier1: r1||null,
-      tier2: r2||null,
-      tier3: r3||null,
-      tier4: r4||null,
+      tier1: r1 || null,
+      tier2: r2 || null,
+      tier3: r3 || null,
+      tier4: r4 || null,
     },
   };
 
@@ -681,8 +645,6 @@ function editEntry(id) {
   editingEntryId = id;
   document.getElementById('entry-form-title').textContent = 'Edit Entry';
   document.getElementById('e-name').value = entry.name || '';
-  document.getElementById('e-wc1').value  = entry.wildcards?.wc1 || '';
-  document.getElementById('e-wc2').value  = entry.wildcards?.wc2 || '';
   document.getElementById('e-r1').value   = entry.randomTeams?.tier1 || '';
   document.getElementById('e-r2').value   = entry.randomTeams?.tier2 || '';
   document.getElementById('e-r3').value   = entry.randomTeams?.tier3 || '';
@@ -701,10 +663,9 @@ function deleteEntry(id) {
 function clearEntryForm() {
   editingEntryId = null;
   document.getElementById('entry-form-title').textContent = 'Add New Entry';
-  ['e-name','e-wc1','e-wc2','e-r1','e-r2','e-r3','e-r4'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el.tagName === 'SELECT') el.selectedIndex = 0;
-    else el.value = '';
+  document.getElementById('e-name').value = '';
+  ['e-r1','e-r2','e-r3','e-r4'].forEach(id => {
+    document.getElementById(id).selectedIndex = 0;
   });
 }
 
@@ -724,149 +685,39 @@ function renderEntriesTable() {
         <thead>
           <tr>
             <th>Participant</th>
-            <th>WC 1</th>
-            <th>WC 2</th>
+            <th>Wild Cards</th>
             <th>T1</th><th>T2</th><th>T3</th><th>T4</th>
             <th></th>
           </tr>
         </thead>
         <tbody>
-          ${entries.map(e => `
-            <tr>
-              <td><b>${e.name}</b></td>
-              <td>${e.wildcards?.wc1||'—'}</td>
-              <td>${e.wildcards?.wc2||'—'}</td>
-              <td>${e.randomTeams?.tier1||'<span style="color:var(--muted)">TBD</span>'}</td>
-              <td>${e.randomTeams?.tier2||'<span style="color:var(--muted)">TBD</span>'}</td>
-              <td>${e.randomTeams?.tier3||'<span style="color:var(--muted)">TBD</span>'}</td>
-              <td>${e.randomTeams?.tier4||'<span style="color:var(--muted)">TBD</span>'}</td>
-              <td>
-                <div style="display:flex;gap:6px">
-                  <button class="btn btn-ghost btn-sm" onclick="editEntry('${e.id}')">Edit</button>
-                  <button class="btn btn-danger btn-sm" onclick="deleteEntry('${e.id}')">Del</button>
-                </div>
-              </td>
-            </tr>`).join('')}
+          ${entries.map(e => {
+            const hasPicks = e.wildcards?.wc1 && e.wildcards?.wc2;
+            return `
+              <tr>
+                <td><b>${e.name}</b></td>
+                <td style="font-size:12px">
+                  ${hasPicks
+                    ? `<span style="color:var(--green-lt)">✓ ${e.wildcards.wc1} &amp; ${e.wildcards.wc2}</span>`
+                    : '<span style="color:var(--muted)">Pending via /picks</span>'}
+                </td>
+                <td>${e.randomTeams?.tier1||'<span style="color:var(--muted)">TBD</span>'}</td>
+                <td>${e.randomTeams?.tier2||'<span style="color:var(--muted)">TBD</span>'}</td>
+                <td>${e.randomTeams?.tier3||'<span style="color:var(--muted)">TBD</span>'}</td>
+                <td>${e.randomTeams?.tier4||'<span style="color:var(--muted)">TBD</span>'}</td>
+                <td>
+                  <div style="display:flex;gap:6px">
+                    <button class="btn btn-ghost btn-sm" onclick="editEntry('${e.id}')">Edit</button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteEntry('${e.id}')">Del</button>
+                  </div>
+                </td>
+              </tr>`;
+          }).join('')}
         </tbody>
       </table>
     </div>`;
 }
 
-/* ═══════════════════════════════════════════════════════
-   DRAW
-══════════════════════════════════════════════════════ */
-function randomizeDrawOrder() {
-  const names = (league.participants||[]).map(p=>p.name);
-  if (!names.length) { showToast('❌ Add participants first', true); return; }
-  // Fisher-Yates shuffle
-  for (let i = names.length-1; i > 0; i--) {
-    const j = Math.floor(Math.random()*(i+1));
-    [names[i],names[j]] = [names[j],names[i]];
-  }
-  league.drawOrder = names;
-  saveLeague();
-  renderDrawOrderList();
-  showToast('🎲 Draw order randomized!');
-}
-
-function renderDrawOrderList() {
-  const list = document.getElementById('draw-order-list');
-  const order = league.drawOrder || [];
-  if (!order.length) {
-    list.innerHTML = '<li style="color:var(--muted);font-size:13px;border:none">No draw order yet. Click Randomize to set it.</li>';
-    return;
-  }
-  list.innerHTML = order.map((name, i) => `
-    <li>
-      <span class="draw-num">${i+1}</span>
-      ${name}
-    </li>`).join('');
-}
-
-function runDraw() {
-  const participants = league.participants || [];
-  if (!participants.length) { showToast('❌ No participants to draw for', true); return; }
-
-  const tiers = league.tiers || DEFAULT_TIERS;
-  const order = league.drawOrder?.length ? league.drawOrder : participants.map(p=>p.name);
-
-  // Build pools of available teams per tier
-  const pools = {1:[...tiers[1]],2:[...tiers[2]],3:[...tiers[3]],4:[...tiers[4]]};
-
-  // Shuffle each pool
-  [1,2,3,4].forEach(t => {
-    const p = pools[t];
-    for (let i = p.length-1; i > 0; i--) {
-      const j = Math.floor(Math.random()*(i+1));
-      [p[i],p[j]]=[p[j],p[i]];
-    }
-  });
-
-  const results = [];
-  let drawIdx = {1:0,2:0,3:0,4:0};
-
-  // Assign in draw order
-  order.forEach(name => {
-    const entry = participants.find(p => p.name === name);
-    if (!entry) return;
-
-    const wildcards = [entry.wildcards?.wc1, entry.wildcards?.wc2].filter(Boolean);
-    const assignments = {};
-
-    [1,2,3,4].forEach(tier => {
-      // Find next available team not already in this entry's wildcards
-      let assigned = null;
-      while (drawIdx[tier] < pools[tier].length) {
-        const candidate = pools[tier][drawIdx[tier]];
-        drawIdx[tier]++;
-        if (!wildcards.includes(candidate)) {
-          assigned = candidate;
-          break;
-        }
-      }
-      assignments[tier] = assigned;
-    });
-
-    entry.randomTeams = {
-      tier1: assignments[1] || null,
-      tier2: assignments[2] || null,
-      tier3: assignments[3] || null,
-      tier4: assignments[4] || null,
-    };
-
-    results.push({ name, ...assignments });
-  });
-
-  saveLeague();
-  renderEntriesTable();
-
-  // Show results
-  document.getElementById('draw-results').innerHTML = `
-    <div class="section-title">Draw Results</div>
-    <div class="card">
-      <table>
-        <thead>
-          <tr><th>Participant</th><th>Tier I</th><th>Tier II</th><th>Tier III</th><th>Tier IV</th></tr>
-        </thead>
-        <tbody>
-          ${results.map(r=>`
-            <tr>
-              <td><b>${r.name}</b></td>
-              <td>${r[1]||'—'}</td>
-              <td>${r[2]||'—'}</td>
-              <td>${r[3]||'—'}</td>
-              <td>${r[4]||'—'}</td>
-            </tr>`).join('')}
-        </tbody>
-      </table>
-    </div>`;
-
-  showToast('🎉 Draw complete!');
-}
-
-/* ═══════════════════════════════════════════════════════
-   UTILS
-══════════════════════════════════════════════════════ */
 /* ═══════════════════════════════════════════════════════
    PICKS TAB
 ══════════════════════════════════════════════════════ */
@@ -876,12 +727,10 @@ function renderPicksTab() {
   const autoLocked = firstMatch && Date.now() >= new Date(firstMatch).getTime();
   const effectiveLock = locked || autoLocked;
 
-  // Lock button
   const btn = document.getElementById('btn-lock-picks');
   btn.textContent = effectiveLock ? '🔓 Unlock Picks' : '🔒 Lock Picks Now';
   btn.className = effectiveLock ? 'btn btn-ghost' : 'btn btn-danger';
 
-  // Status label
   const statusEl = document.getElementById('picks-lock-status');
   if (autoLocked) {
     statusEl.innerHTML = '<span style="color:var(--red)">🔴 Auto-locked (tournament started)</span>';
@@ -891,16 +740,13 @@ function renderPicksTab() {
     statusEl.innerHTML = '<span style="color:var(--green-lt)">🟢 Open — participants can submit picks</span>';
   }
 
-  // First match input
-  const fmInput = document.getElementById('s-first-match');
   if (firstMatch) {
-    // Convert UTC to local datetime-local value
     const d = new Date(firstMatch);
     const pad = n => String(n).padStart(2,'0');
-    fmInput.value = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    document.getElementById('s-first-match').value =
+      `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
   }
 
-  // Picks table
   const participants = league.participants || [];
   const picked = participants.filter(p => p.wildcards?.wc1 && p.wildcards?.wc2);
   document.getElementById('picks-summary').textContent = `(${picked.length}/${participants.length} submitted)`;
@@ -945,9 +791,7 @@ function renderPicksTab() {
                   </span>
                 </td>
                 <td>
-                  <button class="btn btn-ghost btn-sm" onclick="adminOverridePick('${p.id}')">
-                    Override
-                  </button>
+                  <button class="btn btn-ghost btn-sm" onclick="adminOverridePick('${p.id}')">Override</button>
                   ${hasPicked ? `<button class="btn btn-danger btn-sm" style="margin-left:4px" onclick="clearPick('${p.id}')">Clear</button>` : ''}
                 </td>
               </tr>`;
@@ -958,8 +802,7 @@ function renderPicksTab() {
 }
 
 async function togglePicksLock() {
-  const locked = league.settings?.picksLocked === true;
-  league.settings.picksLocked = !locked;
+  league.settings.picksLocked = !(league.settings?.picksLocked === true);
   await saveLeague();
   renderPicksTab();
 }
@@ -974,12 +817,9 @@ async function saveFirstMatchTime() {
 function adminOverridePick(participantId) {
   const p = league.participants.find(x => x.id === participantId);
   if (!p) return;
-
   const teams = allTeams();
   const wc1Opts = teams.map(t => `<option value="${t.name}" data-tier="${t.tier}">[T${t.tier}] ${t.name}</option>`).join('');
   const wc2Opts = teams.filter(t=>t.tier>=2).map(t => `<option value="${t.name}" data-tier="${t.tier}">[T${t.tier}] ${t.name}</option>`).join('');
-
-  // Build a simple inline override form replacing the row
   const row = document.getElementById(`pick-row-${participantId}`);
   row.innerHTML = `
     <td><b>${p.name}</b></td>
@@ -998,8 +838,6 @@ function adminOverridePick(participantId) {
       <button class="btn btn-primary btn-sm" onclick="saveAdminPick('${participantId}')">Save</button>
       <button class="btn btn-ghost btn-sm" style="margin-left:4px" onclick="renderPicksTab()">Cancel</button>
     </td>`;
-
-  // Pre-select existing values
   if (p.wildcards?.wc1) document.getElementById(`ov-wc1-${participantId}`).value = p.wildcards.wc1;
   if (p.wildcards?.wc2) document.getElementById(`ov-wc2-${participantId}`).value = p.wildcards.wc2;
 }
@@ -1009,13 +847,10 @@ async function saveAdminPick(participantId) {
   const wc2 = document.getElementById(`ov-wc2-${participantId}`)?.value;
   if (!wc1 || !wc2) { showToast('❌ Both wild cards required', true); return; }
   if (wc1 === wc2)   { showToast('❌ Wild cards cannot be the same team', true); return; }
-
-  const pIdx = league.participants.findIndex(p => p.id === participantId);
-  const wc1Tier = getTeamTier(wc1);
   const wc2Tier = getTeamTier(wc2);
   if (wc2Tier === 1) { showToast('❌ Wild Card 2 must be Tier II–IV', true); return; }
-
-  league.participants[pIdx].wildcards = { wc1, wc1Tier, wc2, wc2Tier };
+  const pIdx = league.participants.findIndex(p => p.id === participantId);
+  league.participants[pIdx].wildcards = { wc1, wc1Tier: getTeamTier(wc1), wc2, wc2Tier };
   await saveLeague();
   renderPicksTab();
   showToast(`✅ Picks saved for ${league.participants[pIdx].name}`);
@@ -1032,10 +867,93 @@ async function clearPick(participantId) {
   }
 }
 
-/* ── Hook picks tab into tab navigation ── */
-// Override the tab click handler after initAdmin to also call renderPicksTab
-const _origInitAdmin = typeof initAdmin === 'function' ? initAdmin : null;
+/* ═══════════════════════════════════════════════════════
+   DRAW
+══════════════════════════════════════════════════════ */
+function randomizeDrawOrder() {
+  const names = (league.participants||[]).map(p=>p.name);
+  if (!names.length) { showToast('❌ Add participants first', true); return; }
+  for (let i = names.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [names[i],names[j]] = [names[j],names[i]];
+  }
+  league.drawOrder = names;
+  saveLeague();
+  renderDrawOrderList();
+  showToast('🎲 Draw order randomized!');
+}
 
+function renderDrawOrderList() {
+  const list = document.getElementById('draw-order-list');
+  const order = league.drawOrder || [];
+  if (!order.length) {
+    list.innerHTML = '<li style="color:var(--muted);font-size:13px;border:none">No draw order yet.</li>';
+    return;
+  }
+  list.innerHTML = order.map((name, i) => `
+    <li><span class="draw-num">${i+1}</span>${name}</li>`).join('');
+}
+
+function runDraw() {
+  const participants = league.participants || [];
+  if (!participants.length) { showToast('❌ No participants to draw for', true); return; }
+
+  const tiers = league.tiers || DEFAULT_TIERS;
+  const order = league.drawOrder?.length ? league.drawOrder : participants.map(p=>p.name);
+  const pools = {1:[...tiers[1]],2:[...tiers[2]],3:[...tiers[3]],4:[...tiers[4]]};
+
+  [1,2,3,4].forEach(t => {
+    const p = pools[t];
+    for (let i = p.length-1; i > 0; i--) {
+      const j = Math.floor(Math.random()*(i+1));
+      [p[i],p[j]]=[p[j],p[i]];
+    }
+  });
+
+  const results = [];
+  const drawIdx = {1:0,2:0,3:0,4:0};
+
+  order.forEach(name => {
+    const entry = participants.find(p => p.name === name);
+    if (!entry) return;
+    const wildcards = [entry.wildcards?.wc1, entry.wildcards?.wc2].filter(Boolean);
+    const assignments = {};
+    [1,2,3,4].forEach(tier => {
+      let assigned = null;
+      while (drawIdx[tier] < pools[tier].length) {
+        const candidate = pools[tier][drawIdx[tier]++];
+        if (!wildcards.includes(candidate)) { assigned = candidate; break; }
+      }
+      assignments[tier] = assigned;
+    });
+    entry.randomTeams = { tier1:assignments[1]||null, tier2:assignments[2]||null, tier3:assignments[3]||null, tier4:assignments[4]||null };
+    results.push({ name, ...assignments });
+  });
+
+  saveLeague();
+  renderEntriesTable();
+
+  document.getElementById('draw-results').innerHTML = `
+    <div class="section-title">Draw Results</div>
+    <div class="card">
+      <table>
+        <thead><tr><th>Participant</th><th>Tier I</th><th>Tier II</th><th>Tier III</th><th>Tier IV</th></tr></thead>
+        <tbody>
+          ${results.map(r=>`
+            <tr>
+              <td><b>${r.name}</b></td>
+              <td>${r[1]||'—'}</td><td>${r[2]||'—'}</td>
+              <td>${r[3]||'—'}</td><td>${r[4]||'—'}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+  showToast('🎉 Draw complete!');
+}
+
+/* ═══════════════════════════════════════════════════════
+   UTILS
+══════════════════════════════════════════════════════ */
 function showToast(msg, isErr=false) {
   const t = document.createElement('div');
   t.className = 'toast' + (isErr?' err':'');
