@@ -277,41 +277,42 @@
     /* ── ROSTERS PANEL ── */
     .roster-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 6px;
     }
     .roster-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 7px;
       overflow: hidden;
     }
     .roster-header {
-      padding: 12px 14px;
+      padding: 6px 10px;
       background: var(--surface2);
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-    .roster-name { font-weight: 700; font-size: 15px; }
-    .roster-pts { font-weight: 700; color: var(--accent); font-size: 16px; }
-    .roster-rank { font-size: 13px; color: var(--muted); }
-    .roster-teams { padding: 10px 14px; }
+    .roster-name { font-weight: 700; font-size: 13px; }
+    .roster-pts { font-weight: 700; color: var(--accent); font-size: 13px; }
+    .roster-rank { font-size: 11px; color: var(--muted); }
+    .roster-teams { padding: 4px 10px; }
     .roster-team-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 6px 0;
+      padding: 3px 0;
       border-bottom: 1px solid rgba(255,255,255,.05);
-      font-size: 13px;
+      font-size: 12px;
     }
     .roster-team-row:last-child { border-bottom: none; }
     .roster-team-name { font-weight: 500; }
-    .roster-team-type { font-size: 11px; color: var(--muted); }
+    .roster-team-type { font-size: 10px; color: var(--muted); }
     .roster-team-pts {
       font-weight: 700;
-      min-width: 30px;
+      min-width: 28px;
       text-align: right;
+      font-size: 12px;
     }
 
     /* ── PRIZE PANEL ── */
@@ -794,6 +795,23 @@ function renderResults(){
   container.innerHTML=html;
 }
 
+/* ── GROUP MAP ── */
+const GROUP_MAP={
+  'Mexico':'A','South Korea':'A','South Africa':'A','Czechia':'A',
+  'Canada':'B','Switzerland':'B','Qatar':'B','Bosnia and Herzegovina':'B',
+  'Brazil':'C','Morocco':'C','Scotland':'C','Haiti':'C',
+  'United States':'D','Australia':'D','Paraguay':'D','Turkey':'D',
+  'Germany':'E','Ecuador':'E','Ivory Coast':'E','Curacao':'E',
+  'Netherlands':'F','Japan':'F','Tunisia':'F','Sweden':'F',
+  'Belgium':'G','Iran':'G','Egypt':'G','New Zealand':'G',
+  'Spain':'H','Uruguay':'H','Saudi Arabia':'H','Cape Verde':'H',
+  'France':'I','Senegal':'I','Norway':'I','Iraq':'I',
+  'Argentina':'J','Austria':'J','Algeria':'J','Jordan':'J',
+  'Portugal':'K','Colombia':'K','Uzbekistan':'K','DR Congo':'K',
+  'England':'L','Croatia':'L','Panama':'L','Ghana':'L',
+};
+const TIER_COLORS=['','#c084fc','#93c5fd','#fdba74','#fca5a5'];
+
 /* ── ROSTERS ── */
 function renderRosters(){
   document.getElementById('rosters-loading').style.display='none';
@@ -819,7 +837,9 @@ function renderRosters(){
           <div class="roster-team-row">
             <div>
               <div class="roster-team-name">${t.name}</div>
-              <div class="roster-team-type">${typeLabel(t.type)} · Tier ${t.tier}</div>
+              <div class="roster-team-type">
+                <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${TIER_COLORS[t.tier]};margin-right:5px;vertical-align:middle"></span>${typeLabel(t.type)} · Group ${GROUP_MAP[t.name]||'?'}
+              </div>
             </div>
             <div class="roster-team-pts" style="color:${t.pts>0?'var(--accent)':'var(--muted)'}">
               ${t.pts} pts
