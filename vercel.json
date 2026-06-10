@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "routes": [
+    { "src": "/api/(.*)", "dest": "/api/$1" },
+    { "src": "/admin", "dest": "/admin.html" },
+    { "src": "/picks", "dest": "/picks.html" },
+    { "src": "/(.*)", "dest": "/$1" }
+  ],
+  "env": {
+    "FOOTBALL_API_KEY": "@football-api-key",
+    "WC_COMPETITION_ID": "WC"
+  }
+}

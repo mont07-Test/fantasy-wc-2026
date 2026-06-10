@@ -1,0 +1,15 @@
+{
+  "name": "fantasy-wc-2026",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fantasy World Cup 2026 tracker",
+  "scripts": {
+    "dev": "vercel dev"
+  },
+  "dependencies": {
+    "@vercel/kv": "^1.0.1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

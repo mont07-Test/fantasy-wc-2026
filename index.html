@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fantasy World Cup 2026</title>
+  <style>
+    :root {
+      --bg:        #0d1117;
+      --surface:   #161b22;
+      --surface2:  #1f2937;
+      --border:    #30363d;
+      --green:     #238636;
+      --green-lt:  #2ea043;
+      --gold:      #d4a017;
+      --gold-lt:   #fbbf24;
+      --silver:    #9ca3af;
+      --text:      #e6edf3;
+      --muted:     #8b949e;
+      --accent:    #58a6ff;
+      --red:       #da3633;
+      --tier1:     #a855f7;
+      --tier2:     #3b82f6;
+      --tier3:     #f97316;
+      --tier4:     #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── TICKER ── */
+    .ticker-wrap {
+      background: var(--green);
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 6px 0;
+      font-size: 13px;
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .ticker-inner {
+      display: inline-block;
+      animation: scroll-ticker 40s linear infinite;
+    }
+    .ticker-inner:hover { animation-play-state: paused; }
+    .ticker-sep { margin: 0 24px; opacity: .5; }
+    @keyframes scroll-ticker {
+      from { transform: translateX(100vw); }
+      to   { transform: translateX(-100%); }
+    }
+    .live-dot {
+      display: inline-block;
+      width: 7px; height: 7px;
+      background: #fff;
+      border-radius: 50%;
+      margin-right: 5px;
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; } 50% { opacity: .3; }
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(135deg, #1a2332 0%, #0d1117 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 24px 20px 16px;
+      text-align: center;
+    }
+    header h1 {
+      font-size: clamp(20px, 4vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+    header h1 span { color: var(--gold-lt); }
+    .header-meta {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .header-meta .prize {
+      color: var(--gold-lt);
+      font-weight: 600;
+    }
+    .header-meta .last-update { font-size: 12px; }
+
+    /* ── TABS ── */
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      padding: 12px 20px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: color .2s, border-color .2s;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active {
+      color: var(--text);
+      border-bottom-color: var(--accent);
+    }
+
+    /* ── MAIN CONTENT ── */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* ── STANDINGS TABLE ── */
+    .standings-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .standings-header h2 { font-size: 18px; font-weight: 600; }
+    .prize-pool {
+      background: linear-gradient(90deg, #2d1f00, #3d2900);
+      border: 1px solid var(--gold);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+    .prize-pool .amount { color: var(--gold-lt); font-weight: 700; font-size: 15px; }
+
+    .table-scroll { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th {
+      background: var(--surface2);
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    td {
+      padding: 12px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,.02); }
+
+    .rank-cell {
+      font-weight: 700;
+      font-size: 16px;
+      width: 40px;
+      text-align: center;
+    }
+    .rank-1 { color: var(--gold-lt); }
+    .rank-2 { color: var(--silver); }
+    .rank-3 { color: #cd7f32; }
+
+    .name-cell { font-weight: 600; font-size: 15px; }
+    .points-cell {
+      font-weight: 700;
+      font-size: 17px;
+      color: var(--accent);
+      text-align: right;
+    }
+
+    .team-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .chip-t1 { background: rgba(168,85,247,.15); color: #c084fc; border: 1px solid rgba(168,85,247,.3); }
+    .chip-t2 { background: rgba(59,130,246,.15); color: #93c5fd; border: 1px solid rgba(59,130,246,.3); }
+    .chip-t3 { background: rgba(249,115,22,.15); color: #fdba74; border: 1px solid rgba(249,115,22,.3); }
+    .chip-t4 { background: rgba(239,68,68,.15);  color: #fca5a5; border: 1px solid rgba(239,68,68,.3); }
+    .chip-wc { background: rgba(52,211,153,.15); color: #6ee7b7; border: 1px solid rgba(52,211,153,.3); }
+    .chip-winner { background: rgba(212,160,23,.2); color: var(--gold-lt); border: 1px solid var(--gold); }
+
+    .tb-badge {
+      display: inline-block;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-left: 6px;
+      font-weight: 600;
+    }
+    .tb-1 { background: rgba(212,160,23,.2); color: var(--gold-lt); }
+    .tb-2 { background: rgba(88,166,255,.15); color: var(--accent); }
+
+    /* ── RESULTS PANEL ── */
+    .stage-section { margin-bottom: 28px; }
+    .stage-title {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .match-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 8px;
+    }
+    .match-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 13px;
+    }
+    .match-card .match-date { color: var(--muted); font-size: 11px; margin-bottom: 6px; }
+    .match-card .match-group { color: var(--muted); font-size: 11px; }
+    .match-teams {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .match-team { flex: 1; }
+    .match-team.home { text-align: right; }
+    .match-team.away { text-align: left; }
+    .match-score {
+      font-weight: 700;
+      font-size: 18px;
+      padding: 0 10px;
+      min-width: 60px;
+      text-align: center;
+    }
+    .match-score.live { color: #4ade80; }
+    .match-status {
+      text-align: center;
+      margin-top: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .status-live { color: #4ade80; }
+    .status-fin  { color: var(--muted); }
+    .status-sched { color: var(--accent); }
+    .winner-team { font-weight: 700; color: var(--text); }
+
+    /* ── ROSTERS PANEL ── */
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 12px;
+    }
+    .roster-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .roster-header {
+      padding: 12px 14px;
+      background: var(--surface2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .roster-name { font-weight: 700; font-size: 15px; }
+    .roster-pts { font-weight: 700; color: var(--accent); font-size: 16px; }
+    .roster-rank { font-size: 13px; color: var(--muted); }
+    .roster-teams { padding: 10px 14px; }
+    .roster-team-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255,255,255,.05);
+      font-size: 13px;
+    }
+    .roster-team-row:last-child { border-bottom: none; }
+    .roster-team-name { font-weight: 500; }
+    .roster-team-type { font-size: 11px; color: var(--muted); }
+    .roster-team-pts {
+      font-weight: 700;
+      min-width: 30px;
+      text-align: right;
+    }
+
+    /* ── PRIZE PANEL ── */
+    .prize-section {
+      max-width: 500px;
+      margin: 0 auto;
+    }
+    .prize-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .prize-place { font-size: 36px; margin-bottom: 4px; }
+    .prize-pct   { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    .prize-amount { font-size: 28px; font-weight: 700; color: var(--gold-lt); }
+    .prize-winner { font-size: 14px; color: var(--muted); margin-top: 6px; }
+
+    /* ── EMPTY / LOADING ── */
+    .loading {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+    }
+    .spinner {
+      width: 36px; height: 36px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+      margin: 0 auto 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .empty { text-align: center; padding: 40px; color: var(--muted); font-size: 14px; }
+
+    /* ── LEGEND ── */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      font-size: 12px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--muted);
+    }
+    .legend-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+    }
+  </style>
+</head>
+<body>
+
+<!-- LIVE TICKER -->
+<div class="ticker-wrap" id="ticker-wrap">
+  <div class="ticker-inner" id="ticker">
+    <span class="live-dot"></span> Loading live scores...
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <h1>⚽ Fantasy <span>World Cup 2026</span></h1>
+  <div class="header-meta">
+    <span class="prize" id="prize-display">Loading...</span>
+    <span id="participant-count">— participants</span>
+    <span class="last-update" id="last-update">Updating...</span>
+  </div>
+</header>
+
+<!-- PICKS OPEN BANNER -->
+<div id="picks-banner" style="display:none;background:linear-gradient(90deg,#1a3a1a,#1f2937);border-bottom:1px solid rgba(35,134,54,.4);padding:10px 20px;text-align:center;font-size:13px">
+  🎯 <b style="color:#4ade80">Wild card picks are open!</b>
+  &nbsp;·&nbsp; <span id="picks-progress" style="color:var(--muted)"></span>
+  &nbsp;·&nbsp; <a href="/picks" style="color:var(--gold-lt);font-weight:700;text-decoration:none">Submit your picks →</a>
+  <span id="picks-countdown" style="color:var(--muted);margin-left:12px;font-size:12px"></span>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" data-tab="standings">🏆 Standings</div>
+  <div class="tab" data-tab="results">⚽ Results</div>
+  <div class="tab" data-tab="rosters">👕 Rosters</div>
+  <div class="tab" data-tab="prizes">💰 Prizes</div>
+</div>
+
+<!-- CONTENT -->
+<div class="container">
+
+  <!-- ── STANDINGS ── -->
+  <div class="panel active" id="panel-standings">
+    <div class="loading" id="standings-loading">
+      <div class="spinner"></div>Calculating standings...
+    </div>
+    <div id="standings-content" style="display:none">
+      <div class="standings-header">
+        <h2>League Standings</h2>
+        <div class="prize-pool">
+          Pool: <span class="amount" id="pool-amount">$0</span>
+          &nbsp;·&nbsp; 1st: <span id="prize-1st">70%</span>
+          &nbsp;·&nbsp; 2nd: <span id="prize-2nd">30%</span>
+        </div>
+      </div>
+      <div class="legend">
+        <span class="legend-item"><span class="legend-dot" style="background:#c084fc"></span>Tier I</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#93c5fd"></span>Tier II</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#fdba74"></span>Tier III</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#fca5a5"></span>Tier IV</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#6ee7b7"></span>Wild Card</span>
+      </div>
+      <div class="table-scroll">
+        <table id="standings-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Participant</th>
+              <th>Teams</th>
+              <th style="text-align:right">Pts</th>
+            </tr>
+          </thead>
+          <tbody id="standings-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RESULTS ── -->
+  <div class="panel" id="panel-results">
+    <div class="loading" id="results-loading">
+      <div class="spinner"></div>Loading match results...
+    </div>
+    <div id="results-content" style="display:none"></div>
+  </div>
+
+  <!-- ── ROSTERS ── -->
+  <div class="panel" id="panel-rosters">
+    <div class="loading" id="rosters-loading">
+      <div class="spinner"></div>Loading rosters...
+    </div>
+    <div class="roster-grid" id="roster-grid" style="display:none"></div>
+  </div>
+
+  <!-- ── PRIZES ── -->
+  <div class="panel" id="panel-prizes">
+    <div class="prize-section" id="prize-section">
+      <div class="loading"><div class="spinner"></div>Loading prize breakdown...</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- SCORING ENGINE -->
+<script>
+/* ── Inline scoring engine (same logic as lib/scoring.js) ── */
+const STAGE_POINTS = {
+  GROUP_STAGE:    { win:3,  draw:1, loss:0 },
+  ROUND_OF_16:    { win:4,  draw:0, loss:0 },
+  QUARTER_FINALS: { win:5,  draw:0, loss:0 },
+  SEMI_FINALS:    { win:6,  draw:0, loss:0 },
+  THIRD_PLACE:    { win:6,  draw:0, loss:0 },
+  FINAL:          { win:10, draw:0, loss:0 },
+};
+
+function norm(name=''){
+  return name.toLowerCase()
+    .replace(/^the /,'')
+    .replace('united states of america','united states')
+    .replace('usa','united states')
+    .replace('republic of korea','south korea')
+    .replace('korea republic','south korea')
+    .replace(/côte d['']ivoire/g,'ivory coast')
+    .replace(/cote d['']ivoire/g,'ivory coast')
+    .replace('ir iran','iran')
+    .replace('czech republic','czechia')
+    .replace('democratic republic of the congo','dr congo')
+    .replace(/curaçao/g,'curacao')
+    .trim();
+}
+
+function matchResult(match, teamName){
+  if(match.status!=='FINISHED') return null;
+  const h=norm(match.homeTeam?.name||''), a=norm(match.awayTeam?.name||''), t=norm(teamName);
+  const isH=h===t, isA=a===t;
+  if(!isH&&!isA) return null;
+  const w=match.score?.winner;
+  if(w==='DRAW') return 'draw';
+  if((w==='HOME_TEAM'&&isH)||(w==='AWAY_TEAM'&&isA)) return 'win';
+  return 'loss';
+}
+
+function tournamentWinner(matches){
+  const f=matches.find(m=>m.stage==='FINAL'&&m.status==='FINISHED');
+  if(!f) return null;
+  if(f.score?.winner==='HOME_TEAM') return f.homeTeam?.name;
+  if(f.score?.winner==='AWAY_TEAM') return f.awayTeam?.name;
+  return null;
+}
+
+function teamPoints(teamName, tier, matches){
+  let pts=0;
+  const bonus=tier===3||tier===4;
+  for(const m of matches){
+    const r=matchResult(m,teamName);
+    if(!r||r==='loss') continue;
+    const cfg=STAGE_POINTS[m.stage];
+    if(!cfg) continue;
+    let p=cfg[r]||0;
+    if(bonus&&m.stage==='GROUP_STAGE'){
+      p+= r==='win'?3: r==='draw'?1:0;
+    }
+    pts+=p;
+  }
+  return pts;
+}
+
+function calcStandings(participants, matches){
+  const winner=tournamentWinner(matches);
+  const list=participants.map(p=>{
+    const teams=[
+      {name:p.randomTeams?.tier1,tier:1,type:'random'},
+      {name:p.randomTeams?.tier2,tier:2,type:'random'},
+      {name:p.randomTeams?.tier3,tier:3,type:'random'},
+      {name:p.randomTeams?.tier4,tier:4,type:'random'},
+      {name:p.wildcards?.wc1,tier:p.wildcards?.wc1Tier||1,type:'wildcard1'},
+      {name:p.wildcards?.wc2,tier:p.wildcards?.wc2Tier||2,type:'wildcard2'},
+    ].filter(t=>t.name);
+    let total=0,randPts=0,wcWin=false;
+    const details=teams.map(t=>{
+      const pts=teamPoints(t.name,t.tier,matches);
+      total+=pts;
+      if(t.type==='random') randPts+=pts;
+      if(t.type.startsWith('wildcard')&&winner&&norm(t.name)===norm(winner)) wcWin=true;
+      return {...t,pts};
+    });
+    return {id:p.id,name:p.name,total,randPts,wcWin,teams:details};
+  });
+  list.sort((a,b)=>{
+    if(b.total!==a.total) return b.total-a.total;
+    if(b.wcWin!==a.wcWin) return b.wcWin?1:-1;
+    return b.randPts-a.randPts;
+  });
+  list.forEach((e,i)=>{
+    if(i===0){e.rank=1;return;}
+    const p=list[i-1];
+    e.rank=(e.total===p.total&&e.wcWin===p.wcWin&&e.randPts===p.randPts)?p.rank:i+1;
+  });
+  return {list,winner};
+}
+</script>
+
+<!-- MAIN APP -->
+<script>
+let leagueData=null, matchData=[];
+
+/* ── Tab navigation ── */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('panel-'+t.dataset.tab).classList.add('active');
+  });
+});
+
+/* ── Fetch + render everything ── */
+async function init(){
+  try{
+    const [lg, md, ps] = await Promise.all([
+      fetch('/api/league').then(r=>r.json()),
+      fetch('/api/matches').then(r=>r.json()).catch(()=>({matches:[]})),
+      fetch('/api/picks').then(r=>r.json()).catch(()=>null),
+    ]);
+    leagueData=lg;
+    matchData=md.matches||[];
+    renderAll(md.fetchedAt);
+    renderPicksBanner(ps);
+  }catch(e){
+    console.error(e);
+    document.getElementById('standings-loading').innerHTML=
+      '<p style="color:var(--red)">Failed to load data. Please refresh.</p>';
+  }
+}
+
+let _picksBannerInterval=null;
+function renderPicksBanner(ps){
+  if(!ps||ps.isLocked) return;
+  const banner=document.getElementById('picks-banner');
+  banner.style.display='block';
+  document.getElementById('picks-progress').textContent=
+    `${ps.pickedCount} of ${ps.totalCount} have picked`;
+
+  const firstMatch=leagueData.settings?.firstMatchTime;
+  if(firstMatch){
+    if(_picksBannerInterval) clearInterval(_picksBannerInterval);
+    function tick(){
+      const diff=new Date(firstMatch)-Date.now();
+      if(diff<=0){ banner.style.display='none'; return; }
+      const h=Math.floor(diff/3600000), m=Math.floor((diff%3600000)/60000);
+      document.getElementById('picks-countdown').textContent=
+        h>0?`⏰ ${h}h ${m}m left`:`⏰ ${m}m left`;
+    }
+    tick();
+    _picksBannerInterval=setInterval(tick,30000);
+  }
+}
+
+function renderAll(fetchedAt){
+  // Update header
+  const s=leagueData.settings||{};
+  const n=leagueData.participants?.length||0;
+  const pool=(n*(s.entryFee||100));
+  const p1=Math.round(pool*(s.prizeFirst||70)/100);
+  const p2=Math.round(pool*(s.prizeSecond||30)/100);
+
+  document.getElementById('prize-display').textContent=
+    `💰 Prize Pool: $${pool.toLocaleString()}`;
+  document.getElementById('participant-count').textContent=`${n} entries`;
+  document.getElementById('pool-amount').textContent=`$${pool.toLocaleString()}`;
+  document.getElementById('prize-1st').textContent=`$${p1.toLocaleString()}`;
+  document.getElementById('prize-2nd').textContent=`$${p2.toLocaleString()}`;
+  document.title=s.name||'Fantasy World Cup 2026';
+  document.querySelector('h1').innerHTML=
+    `⚽ ${(s.name||'Fantasy World Cup 2026').replace(/world cup/i,'<span>World Cup</span>')}`;
+
+  if(fetchedAt){
+    const d=new Date(fetchedAt);
+    document.getElementById('last-update').textContent=
+      `Updated ${d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}`;
+  }
+
+  renderStandings();
+  renderResults();
+  renderRosters();
+  renderPrizes(p1,p2);
+  renderTicker();
+}
+
+/* ── STANDINGS ── */
+function renderStandings(){
+  const participants=leagueData.participants||[];
+  if(!participants.length){
+    document.getElementById('standings-loading').innerHTML=
+      '<div class="empty">No entries yet. Check back soon!</div>';
+    return;
+  }
+  document.getElementById('standings-loading').style.display='none';
+  document.getElementById('standings-content').style.display='block';
+
+  const {list,winner}=calcStandings(participants,matchData);
+  const tbody=document.getElementById('standings-body');
+  tbody.innerHTML='';
+
+  list.forEach(e=>{
+    const rankClass=e.rank<=3?`rank-${e.rank}`:'';
+    const rankEmoji=e.rank===1?'🥇':e.rank===2?'🥈':e.rank===3?'🥉':'';
+
+    // Tiebreaker badge
+    let tbBadge='';
+    if(winner){
+      if(e.wcWin) tbBadge+='<span class="tb-badge tb-1">🏆 TB1</span>';
+    }
+
+    const chips=e.teams.map(t=>{
+      const tierClass=t.type.startsWith('wildcard')?'chip-wc':`chip-t${t.tier}`;
+      const tierLabel=t.type.startsWith('wildcard')?'WC':`T${t.tier}`;
+      const isWinner=winner&&norm(t.name)===norm(winner);
+      const winnerClass=isWinner?' chip-winner':'';
+      const winnerIcon=isWinner?' 🏆':'';
+      return `<span class="chip ${tierClass}${winnerClass}">
+        <b style="opacity:.7">[${tierLabel}]</b> ${t.name}${winnerIcon}
+        <b>${t.pts}</b>
+      </span>`;
+    }).join('');
+
+    tbody.innerHTML+=`
+      <tr>
+        <td class="rank-cell ${rankClass}">${rankEmoji||e.rank}</td>
+        <td class="name-cell">${e.name}${tbBadge}</td>
+        <td><div class="team-chips">${chips}</div></td>
+        <td class="points-cell">${e.total}</td>
+      </tr>`;
+  });
+}
+
+/* ── RESULTS ── */
+const STAGE_LABELS={
+  GROUP_STAGE:'Group Stage',
+  ROUND_OF_16:'Round of 16',
+  QUARTER_FINALS:'Quarterfinals',
+  SEMI_FINALS:'Semifinals',
+  THIRD_PLACE:'Third Place',
+  FINAL:'Final',
+};
+const STAGE_ORDER=['GROUP_STAGE','ROUND_OF_16','QUARTER_FINALS','SEMI_FINALS','THIRD_PLACE','FINAL'];
+
+function renderResults(){
+  document.getElementById('results-loading').style.display='none';
+  const container=document.getElementById('results-content');
+  container.style.display='block';
+
+  if(!matchData.length){
+    container.innerHTML='<div class="empty">No match data available yet.</div>';
+    return;
+  }
+
+  const byStage={};
+  matchData.forEach(m=>{
+    const s=m.stage||'UNKNOWN';
+    if(!byStage[s]) byStage[s]=[];
+    byStage[s].push(m);
+  });
+
+  let html='';
+  const stages=STAGE_ORDER.filter(s=>byStage[s]?.length);
+  // Also include any stages not in our order list
+  Object.keys(byStage).forEach(s=>{ if(!STAGE_ORDER.includes(s)) stages.push(s); });
+
+  stages.forEach(stage=>{
+    const matches=byStage[stage];
+    if(!matches?.length) return;
+    const label=STAGE_LABELS[stage]||stage.replace(/_/g,' ');
+    html+=`<div class="stage-section"><div class="stage-title">${label}</div><div class="match-grid">`;
+
+    matches.sort((a,b)=>new Date(a.utcDate)-new Date(b.utcDate)).forEach(m=>{
+      const date=new Date(m.utcDate);
+      const dateStr=date.toLocaleDateString([],{month:'short',day:'numeric'});
+      const timeStr=date.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+      const isLive=m.status==='IN_PLAY'||m.status==='PAUSED';
+      const isFin=m.status==='FINISHED';
+
+      let scoreDisplay, statusDisplay;
+      if(isFin||isLive){
+        const h=m.score?.fullTime?.home??'-';
+        const a=m.score?.fullTime?.away??'-';
+        const hBold=m.score?.winner==='HOME_TEAM'?'<b>':'';
+        const hEndB=m.score?.winner==='HOME_TEAM'?'</b>':'';
+        const aBold=m.score?.winner==='AWAY_TEAM'?'<b>':'';
+        const aEndB=m.score?.winner==='AWAY_TEAM'?'</b>':'';
+        scoreDisplay=`<div class="match-score${isLive?' live':''}">
+          ${hBold}${h}${hEndB} – ${aBold}${a}${aEndB}
+        </div>`;
+        statusDisplay=`<div class="match-status ${isLive?'status-live':'status-fin'}">
+          ${isLive?'🔴 LIVE':'FT'}
+        </div>`;
+      } else {
+        scoreDisplay=`<div class="match-score">vs</div>`;
+        statusDisplay=`<div class="match-status status-sched">${timeStr}</div>`;
+      }
+
+      const homeWin=m.score?.winner==='HOME_TEAM';
+      const awayWin=m.score?.winner==='AWAY_TEAM';
+
+      html+=`
+        <div class="match-card">
+          <div style="display:flex;justify-content:space-between">
+            <span class="match-date">${dateStr}</span>
+            <span class="match-group">${m.group||''}</span>
+          </div>
+          <div class="match-teams">
+            <div class="match-team home">
+              <span class="${homeWin?'winner-team':''}">${m.homeTeam?.name||'TBD'}</span>
+            </div>
+            ${scoreDisplay}
+            <div class="match-team away">
+              <span class="${awayWin?'winner-team':''}">${m.awayTeam?.name||'TBD'}</span>
+            </div>
+          </div>
+          ${statusDisplay}
+        </div>`;
+    });
+    html+='</div></div>';
+  });
+  container.innerHTML=html;
+}
+
+/* ── ROSTERS ── */
+function renderRosters(){
+  document.getElementById('rosters-loading').style.display='none';
+  const grid=document.getElementById('roster-grid');
+  grid.style.display='grid';
+  const participants=leagueData.participants||[];
+  if(!participants.length){
+    grid.innerHTML='<div class="empty" style="grid-column:1/-1">No entries yet.</div>';
+    return;
+  }
+  const {list}=calcStandings(participants,matchData);
+  grid.innerHTML=list.map(e=>`
+    <div class="roster-card">
+      <div class="roster-header">
+        <div>
+          <div class="roster-name">${e.name}</div>
+          <div class="roster-rank">${e.rank===1?'🥇':e.rank===2?'🥈':e.rank===3?'🥉':'#'+e.rank} place</div>
+        </div>
+        <div class="roster-pts">${e.total} pts</div>
+      </div>
+      <div class="roster-teams">
+        ${e.teams.map(t=>`
+          <div class="roster-team-row">
+            <div>
+              <div class="roster-team-name">${t.name}</div>
+              <div class="roster-team-type">${typeLabel(t.type)} · Tier ${t.tier}</div>
+            </div>
+            <div class="roster-team-pts" style="color:${t.pts>0?'var(--accent)':'var(--muted)'}">
+              ${t.pts} pts
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+function typeLabel(t){
+  if(t==='random') return 'Random';
+  if(t==='wildcard1') return 'Wild Card 1';
+  if(t==='wildcard2') return 'Wild Card 2';
+  return t;
+}
+
+/* ── PRIZES ── */
+function renderPrizes(p1,p2){
+  const section=document.getElementById('prize-section');
+  const participants=leagueData.participants||[];
+  if(!participants.length){
+    section.innerHTML='<div class="empty">No entries yet.</div>';
+    return;
+  }
+  const {list,winner}=calcStandings(participants,matchData);
+  const first=list[0], second=list[1];
+  section.innerHTML=`
+    <div class="prize-card" style="border-color:var(--gold)">
+      <div class="prize-place">🥇</div>
+      <div class="prize-pct">${leagueData.settings?.prizeFirst||70}% of pool</div>
+      <div class="prize-amount">$${p1.toLocaleString()}</div>
+      ${first?`<div class="prize-winner">${first.name} (${first.total} pts)</div>`:'<div class="prize-winner">TBD</div>'}
+    </div>
+    <div class="prize-card" style="border-color:var(--silver)">
+      <div class="prize-place">🥈</div>
+      <div class="prize-pct">${leagueData.settings?.prizeSecond||30}% of pool</div>
+      <div class="prize-amount">$${p2.toLocaleString()}</div>
+      ${second?`<div class="prize-winner">${second.name} (${second.total} pts)</div>`:'<div class="prize-winner">TBD</div>'}
+    </div>
+    ${winner?`<div style="text-align:center;color:var(--muted);font-size:13px;margin-top:8px">
+      🏆 Tournament winner: <b style="color:var(--gold-lt)">${winner}</b>
+    </div>`:''}
+    <div style="margin-top:20px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px;font-size:13px;color:var(--muted)">
+      <div style="font-weight:600;color:var(--text);margin-bottom:8px">Tiebreaker Rules</div>
+      <div style="margin-bottom:4px">1️⃣ Entry whose Wild Card picked the tournament winner wins the tiebreak</div>
+      <div>2️⃣ If still tied, entry with most points from random teams wins</div>
+    </div>`;
+}
+
+/* ── TICKER ── */
+function renderTicker(){
+  const liveFin=matchData.filter(m=>m.status==='IN_PLAY'||m.status==='PAUSED'||m.status==='FINISHED');
+  if(!liveFin.length){
+    document.getElementById('ticker').innerHTML=
+      '⚽ Fantasy World Cup 2026 · Scores updating live · $100 entry · 70% / 30% prize split';
+    return;
+  }
+  const recent=liveFin.slice(-20);
+  const parts=recent.map(m=>{
+    const h=m.score?.fullTime?.home??'?';
+    const a=m.score?.fullTime?.away??'?';
+    const live=m.status==='IN_PLAY'||m.status==='PAUSED';
+    return `${live?'🔴 ':''}${m.homeTeam?.name} <b>${h}</b>–<b>${a}</b> ${m.awayTeam?.name}`;
+  });
+  document.getElementById('ticker').innerHTML=
+    parts.join('<span class="ticker-sep">|</span>');
+}
+
+init();
+// Auto-refresh every 3 minutes
+setInterval(init, 3*60*1000);
+</script>
+</body>
+</html>

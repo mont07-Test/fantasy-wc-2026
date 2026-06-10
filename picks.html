@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Submit Your Picks — Fantasy WC 2026</title>
+  <style>
+    :root {
+      --bg:#0d1117; --surface:#161b22; --surface2:#1f2937;
+      --border:#30363d; --green:#238636; --green-lt:#2ea043;
+      --gold:#d4a017; --gold-lt:#fbbf24; --text:#e6edf3;
+      --muted:#8b949e; --accent:#58a6ff; --red:#da3633;
+      --tier1:#a855f7; --tier2:#3b82f6; --tier3:#f97316; --tier4:#ef4444;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{
+      font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+      background:var(--bg);color:var(--text);min-height:100vh;
+      display:flex;flex-direction:column;
+    }
+
+    /* NAV */
+    nav{
+      background:var(--surface);border-bottom:1px solid var(--border);
+      padding:12px 20px;display:flex;align-items:center;
+      justify-content:space-between;
+    }
+    nav .logo{font-weight:700;font-size:16px;}
+    nav a{color:var(--accent);font-size:13px;text-decoration:none;}
+
+    /* HERO */
+    .hero{
+      background:linear-gradient(135deg,#1a2f1a 0%,#0d1117 60%);
+      border-bottom:1px solid var(--border);
+      padding:32px 20px 24px;text-align:center;
+    }
+    .hero h1{font-size:clamp(22px,5vw,34px);font-weight:700;margin-bottom:8px;}
+    .hero h1 span{color:var(--gold-lt);}
+    .hero p{color:var(--muted);font-size:14px;max-width:480px;margin:0 auto;}
+
+    /* DEADLINE BANNER */
+    .deadline-banner{
+      background:rgba(212,160,23,.12);border:1px solid rgba(212,160,23,.3);
+      border-radius:8px;padding:10px 16px;
+      display:flex;align-items:center;gap:10px;
+      font-size:13px;color:var(--gold-lt);margin-bottom:16px;
+    }
+    .deadline-banner .clock{font-size:18px;}
+
+    /* LOCKED BANNER */
+    .locked-banner{
+      background:rgba(218,54,51,.12);border:1px solid rgba(218,54,51,.3);
+      border-radius:10px;padding:24px;text-align:center;
+    }
+    .locked-banner h2{font-size:20px;margin-bottom:6px;}
+    .locked-banner p{color:var(--muted);font-size:14px;}
+
+    /* MAIN */
+    main{flex:1;max-width:560px;width:100%;margin:0 auto;padding:24px 16px;}
+
+    /* PROGRESS */
+    .progress-bar-wrap{margin-bottom:20px;}
+    .progress-label{
+      display:flex;justify-content:space-between;
+      font-size:12px;color:var(--muted);margin-bottom:6px;
+    }
+    .progress-bar{
+      height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;
+    }
+    .progress-fill{
+      height:100%;background:var(--green);border-radius:3px;
+      transition:width .4s ease;
+    }
+
+    /* FORM CARD */
+    .form-card{
+      background:var(--surface);border:1px solid var(--border);
+      border-radius:12px;overflow:hidden;
+    }
+    .form-card-header{
+      padding:16px 20px;background:var(--surface2);
+      border-bottom:1px solid var(--border);
+    }
+    .form-card-header h2{font-size:17px;font-weight:700;}
+    .form-card-header p{font-size:13px;color:var(--muted);margin-top:3px;}
+    .form-body{padding:20px;}
+
+    /* STEPS */
+    .step{margin-bottom:22px;}
+    .step:last-child{margin-bottom:0;}
+    .step-label{
+      display:flex;align-items:center;gap:8px;
+      font-size:12px;font-weight:700;text-transform:uppercase;
+      letter-spacing:.5px;color:var(--muted);margin-bottom:8px;
+    }
+    .step-num{
+      width:20px;height:20px;border-radius:50%;
+      background:var(--accent);color:#fff;
+      font-size:10px;font-weight:700;
+      display:flex;align-items:center;justify-content:center;flex-shrink:0;
+    }
+
+    select,input[type=text]{
+      width:100%;padding:10px 12px;border-radius:8px;
+      border:1px solid var(--border);background:var(--surface2);
+      color:var(--text);font-size:15px;outline:none;
+      appearance:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238b949e' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat:no-repeat;
+      background-position:right 12px center;
+      padding-right:36px;
+      transition:border-color .2s;
+    }
+    select:focus,input[type=text]:focus{border-color:var(--accent);}
+    select option{background:#1f2937;}
+
+    /* TIER BADGE on selected */
+    .team-preview{
+      margin-top:8px;padding:8px 12px;border-radius:6px;
+      background:var(--surface2);border:1px solid var(--border);
+      font-size:13px;display:none;
+    }
+    .team-preview.show{display:flex;align-items:center;gap:8px;}
+    .tier-dot{
+      width:10px;height:10px;border-radius:50%;flex-shrink:0;
+    }
+
+    /* RULES BOX */
+    .rules-box{
+      background:rgba(88,166,255,.08);border:1px solid rgba(88,166,255,.2);
+      border-radius:8px;padding:12px 14px;font-size:12px;
+      color:var(--muted);margin-bottom:20px;line-height:1.6;
+    }
+    .rules-box b{color:var(--text);}
+
+    /* SUBMIT */
+    .btn-submit{
+      width:100%;padding:14px;border-radius:8px;
+      background:var(--green);color:#fff;
+      font-size:16px;font-weight:700;
+      border:none;cursor:pointer;
+      transition:background .2s,transform .1s;
+    }
+    .btn-submit:hover{background:var(--green-lt);}
+    .btn-submit:active{transform:scale(.99);}
+    .btn-submit:disabled{opacity:.5;cursor:not-allowed;}
+
+    /* SUCCESS */
+    .success-card{
+      background:rgba(35,134,54,.12);border:1px solid rgba(35,134,54,.4);
+      border-radius:12px;padding:28px;text-align:center;display:none;
+    }
+    .success-card.show{display:block;}
+    .success-icon{font-size:48px;margin-bottom:10px;}
+    .success-card h2{font-size:22px;font-weight:700;margin-bottom:6px;}
+    .success-card p{color:var(--muted);font-size:14px;line-height:1.6;}
+    .success-picks{
+      display:flex;justify-content:center;gap:10px;flex-wrap:wrap;
+      margin:14px 0;
+    }
+    .pick-chip{
+      padding:6px 14px;border-radius:20px;font-size:13px;font-weight:600;
+    }
+    .btn-change{
+      display:inline-block;margin-top:12px;padding:8px 18px;
+      border-radius:6px;border:1px solid var(--border);
+      background:transparent;color:var(--accent);
+      font-size:13px;cursor:pointer;
+    }
+
+    /* WHO'S PICKED */
+    .picks-status{
+      background:var(--surface);border:1px solid var(--border);
+      border-radius:10px;margin-top:20px;overflow:hidden;
+    }
+    .picks-status-header{
+      padding:12px 16px;background:var(--surface2);
+      border-bottom:1px solid var(--border);
+      font-size:13px;font-weight:700;
+    }
+    .picks-list{padding:8px 0;}
+    .pick-row{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:8px 16px;font-size:13px;
+    }
+    .pick-row:hover{background:rgba(255,255,255,.02);}
+    .pick-status-dot{
+      width:8px;height:8px;border-radius:50%;
+      flex-shrink:0;margin-right:8px;
+    }
+    .dot-done{background:#22c55e;}
+    .dot-pending{background:var(--muted);}
+
+    /* ERROR */
+    .error-msg{
+      background:rgba(218,54,51,.12);border:1px solid rgba(218,54,51,.3);
+      border-radius:6px;padding:10px 14px;font-size:13px;
+      color:#fca5a5;margin-top:12px;display:none;
+    }
+    .error-msg.show{display:block;}
+
+    .spinner{
+      width:24px;height:24px;border:3px solid var(--border);
+      border-top-color:var(--accent);border-radius:50%;
+      animation:spin .7s linear infinite;display:inline-block;
+      vertical-align:middle;margin-right:8px;
+    }
+    @keyframes spin{to{transform:rotate(360deg);}}
+  </style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">⚽ Fantasy WC 2026</span>
+  <a href="/">← View Standings</a>
+</nav>
+
+<div class="hero">
+  <h1>Submit Your <span>Wild Card</span> Picks</h1>
+  <p>Choose your 2 wild card teams before the first match kicks off. Picks lock automatically at kickoff.</p>
+</div>
+
+<main>
+  <!-- Loading state -->
+  <div id="loading" style="text-align:center;padding:40px;color:var(--muted)">
+    <div class="spinner"></div> Loading...
+  </div>
+
+  <!-- Locked state -->
+  <div id="locked-view" style="display:none">
+    <div class="locked-banner">
+      <div style="font-size:32px;margin-bottom:8px">🔒</div>
+      <h2>Picks Are Locked</h2>
+      <p id="locked-reason">The tournament has started. No more changes allowed.</p>
+    </div>
+    <div class="picks-status" style="margin-top:20px">
+      <div class="picks-status-header" id="locked-picks-header">Final Picks</div>
+      <div class="picks-list" id="locked-picks-list"></div>
+    </div>
+  </div>
+
+  <!-- Open picks view -->
+  <div id="picks-view" style="display:none">
+
+    <!-- Progress bar -->
+    <div class="progress-bar-wrap">
+      <div class="progress-label">
+        <span id="progress-text">0 of 0 have picked</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Deadline -->
+    <div class="deadline-banner" id="deadline-banner" style="display:none">
+      <span class="clock">⏰</span>
+      <span>Picks lock at <b id="deadline-time">first kickoff</b></span>
+      <span id="countdown" style="margin-left:auto;font-weight:700"></span>
+    </div>
+
+    <!-- Form -->
+    <div class="form-card" id="form-card">
+      <div class="form-card-header">
+        <h2>Your Picks</h2>
+        <p>Select your name, then choose 2 wild card teams.</p>
+      </div>
+      <div class="form-body">
+
+        <div class="rules-box">
+          <b>Wild Card 1</b> — Any team from Tier I, II, III, or IV<br>
+          <b>Wild Card 2</b> — Any team from Tier II, III, or IV (not Tier I)<br>
+          No duplicate teams allowed within your entry.
+        </div>
+
+        <!-- Step 1: Pick your name -->
+        <div class="step">
+          <div class="step-label"><span class="step-num">1</span> Who are you?</div>
+          <select id="sel-participant" onchange="onParticipantChange()">
+            <option value="">— Select your name —</option>
+          </select>
+        </div>
+
+        <!-- Step 2: Wild Card 1 -->
+        <div class="step" id="step-wc1" style="opacity:.4;pointer-events:none">
+          <div class="step-label"><span class="step-num">2</span> Wild Card 1 — any tier</div>
+          <select id="sel-wc1" onchange="onWc1Change()">
+            <option value="">— Select a team —</option>
+          </select>
+          <div class="team-preview" id="preview-wc1">
+            <span class="tier-dot" id="dot-wc1"></span>
+            <span id="preview-wc1-text"></span>
+          </div>
+        </div>
+
+        <!-- Step 3: Wild Card 2 -->
+        <div class="step" id="step-wc2" style="opacity:.4;pointer-events:none">
+          <div class="step-label"><span class="step-num">3</span> Wild Card 2 — Tier II, III or IV only</div>
+          <select id="sel-wc2" onchange="onWc2Change()">
+            <option value="">— Select a team —</option>
+          </select>
+          <div class="team-preview" id="preview-wc2">
+            <span class="tier-dot" id="dot-wc2"></span>
+            <span id="preview-wc2-text"></span>
+          </div>
+        </div>
+
+        <div class="error-msg" id="error-msg"></div>
+
+        <button class="btn-submit" id="btn-submit" disabled onclick="submitPicks()">
+          Submit My Picks
+        </button>
+
+      </div>
+    </div>
+
+    <!-- Success state -->
+    <div class="success-card" id="success-card">
+      <div class="success-icon">🎉</div>
+      <h2>Picks Saved!</h2>
+      <p>Good luck, <span id="success-name"></span>!</p>
+      <div class="success-picks" id="success-picks"></div>
+      <p style="color:var(--muted);font-size:13px">
+        You can update your picks anytime before the tournament starts.
+      </p>
+      <button class="btn-change" onclick="changePicks()">← Change my picks</button>
+    </div>
+
+    <!-- Who's picked so far -->
+    <div class="picks-status">
+      <div class="picks-status-header">
+        Picks Status
+        <span id="picks-count-badge" style="font-weight:400;color:var(--muted);margin-left:6px"></span>
+      </div>
+      <div class="picks-list" id="picks-list"></div>
+    </div>
+
+  </div><!-- /picks-view -->
+</main>
+
+<script>
+/* ─────────────────────────────────────────────
+   STATE
+───────────────────────────────────────────── */
+let leagueData = null;
+let picksStatus = null;
+let countdownInterval = null;
+
+const TIER_COLORS = { 1:'#a855f7', 2:'#3b82f6', 3:'#f97316', 4:'#ef4444' };
+const TIER_LABELS = { 1:'Tier I', 2:'Tier II', 3:'Tier III', 4:'Tier IV' };
+
+/* ─────────────────────────────────────────────
+   INIT
+───────────────────────────────────────────── */
+async function init() {
+  try {
+    const [lg, ps] = await Promise.all([
+      fetch('/api/league').then(r => r.json()),
+      fetch('/api/picks').then(r => r.json()),
+    ]);
+    leagueData = lg;
+    picksStatus = ps;
+    render();
+  } catch (e) {
+    document.getElementById('loading').innerHTML =
+      '<p style="color:var(--red)">Failed to load. Please refresh.</p>';
+  }
+}
+
+function render() {
+  document.getElementById('loading').style.display = 'none';
+
+  if (picksStatus.isLocked) {
+    renderLocked();
+  } else {
+    renderOpen();
+  }
+}
+
+/* ─────────────────────────────────────────────
+   LOCKED VIEW
+───────────────────────────────────────────── */
+function renderLocked() {
+  document.getElementById('locked-view').style.display = 'block';
+
+  const reason = picksStatus.lockReason === 'admin'
+    ? 'Picks have been locked by the league admin.'
+    : 'The tournament has started. Picks are now locked.';
+  document.getElementById('locked-reason').textContent = reason;
+
+  const header = document.getElementById('locked-picks-header');
+  header.textContent = `Final Picks — ${picksStatus.pickedCount} of ${picksStatus.totalCount} submitted`;
+
+  const list = document.getElementById('locked-picks-list');
+  list.innerHTML = (picksStatus.participants || []).map(p => `
+    <div class="pick-row">
+      <div style="display:flex;align-items:center">
+        <span class="pick-status-dot ${p.hasPicked ? 'dot-done' : 'dot-pending'}"></span>
+        ${p.name}
+      </div>
+      <div style="font-size:12px;color:var(--muted)">
+        ${p.hasPicked
+          ? `${p.wc1 || '?'} &amp; ${p.wc2 || '?'}`
+          : '<span style="color:var(--red)">No pick submitted</span>'}
+      </div>
+    </div>`).join('');
+}
+
+/* ─────────────────────────────────────────────
+   OPEN VIEW
+───────────────────────────────────────────── */
+function renderOpen() {
+  document.getElementById('picks-view').style.display = 'block';
+
+  // Progress
+  const picked = picksStatus.pickedCount;
+  const total  = picksStatus.totalCount;
+  const pct    = total ? Math.round((picked / total) * 100) : 0;
+  document.getElementById('progress-text').textContent = `${picked} of ${total} have picked`;
+  document.getElementById('progress-pct').textContent  = `${pct}%`;
+  document.getElementById('progress-fill').style.width = `${pct}%`;
+
+  // Countdown to first match
+  const firstMatch = leagueData.settings?.firstMatchTime;
+  if (firstMatch) {
+    const deadline = document.getElementById('deadline-banner');
+    deadline.style.display = 'flex';
+    document.getElementById('deadline-time').textContent =
+      new Date(firstMatch).toLocaleString([], { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+    startCountdown(firstMatch);
+  }
+
+  // Populate participant dropdown
+  const sel = document.getElementById('sel-participant');
+  sel.innerHTML = '<option value="">— Select your name —</option>' +
+    (picksStatus.participants || []).map(p =>
+      `<option value="${p.id}">${p.name}${p.hasPicked ? ' ✓' : ''}</option>`
+    ).join('');
+
+  // Populate team dropdowns from league tiers
+  populateTeamDropdowns();
+
+  // Picks list
+  renderPicksList();
+}
+
+function populateTeamDropdowns() {
+  const tiers = leagueData.tiers || {};
+  const allTeams = [];
+  for (let t = 1; t <= 4; t++) {
+    (tiers[t] || []).forEach(name => allTeams.push({ name, tier: t }));
+  }
+
+  const wc1Sel = document.getElementById('sel-wc1');
+  const wc2Sel = document.getElementById('sel-wc2');
+
+  wc1Sel.innerHTML = '<option value="">— Select a team —</option>' +
+    allTeams.map(t =>
+      `<option value="${t.name}" data-tier="${t.tier}">[T${t.tier}] ${t.name}</option>`
+    ).join('');
+
+  wc2Sel.innerHTML = '<option value="">— Select a team (Tier II–IV only) —</option>' +
+    allTeams.filter(t => t.tier >= 2).map(t =>
+      `<option value="${t.name}" data-tier="${t.tier}">[T${t.tier}] ${t.name}</option>`
+    ).join('');
+}
+
+function renderPicksList() {
+  const list = document.getElementById('picks-list');
+  const badge = document.getElementById('picks-count-badge');
+  const participants = picksStatus.participants || [];
+  badge.textContent = `(${picksStatus.pickedCount}/${picksStatus.totalCount})`;
+
+  list.innerHTML = participants.map(p => `
+    <div class="pick-row">
+      <div style="display:flex;align-items:center">
+        <span class="pick-status-dot ${p.hasPicked ? 'dot-done' : 'dot-pending'}"></span>
+        ${p.name}
+      </div>
+      <span style="font-size:12px;color:var(--muted)">
+        ${p.hasPicked ? '✓ Picked' : 'Pending'}
+      </span>
+    </div>`).join('');
+}
+
+/* ─────────────────────────────────────────────
+   FORM INTERACTIONS
+───────────────────────────────────────────── */
+function onParticipantChange() {
+  const id = document.getElementById('sel-participant').value;
+  hideError();
+
+  if (!id) {
+    setStepEnabled('step-wc1', false);
+    setStepEnabled('step-wc2', false);
+    document.getElementById('btn-submit').disabled = true;
+    return;
+  }
+
+  setStepEnabled('step-wc1', true);
+
+  // Pre-fill if already picked
+  const participant = (picksStatus.participants || []).find(p => p.id === id);
+  // (Picks are not shown publicly until locked, so wc1/wc2 will be null)
+  // We'll just reset the form for a fresh pick
+  document.getElementById('sel-wc1').value = '';
+  document.getElementById('sel-wc2').value = '';
+  hidePreview('wc1');
+  hidePreview('wc2');
+  setStepEnabled('step-wc2', false);
+  document.getElementById('btn-submit').disabled = true;
+}
+
+function onWc1Change() {
+  const val = document.getElementById('sel-wc1').value;
+  hideError();
+
+  if (!val) {
+    hidePreview('wc1');
+    setStepEnabled('step-wc2', false);
+    document.getElementById('btn-submit').disabled = true;
+    return;
+  }
+
+  const tier = getTierFromOption('sel-wc1');
+  showPreview('wc1', val, tier);
+  setStepEnabled('step-wc2', true);
+
+  // Reset WC2 and remove the selected WC1 from WC2 options
+  refreshWc2Options(val);
+  document.getElementById('sel-wc2').value = '';
+  hidePreview('wc2');
+  document.getElementById('btn-submit').disabled = true;
+}
+
+function onWc2Change() {
+  const val = document.getElementById('sel-wc2').value;
+  hideError();
+
+  if (!val) {
+    hidePreview('wc2');
+    document.getElementById('btn-submit').disabled = true;
+    return;
+  }
+
+  const tier = getTierFromOption('sel-wc2');
+  showPreview('wc2', val, tier);
+  document.getElementById('btn-submit').disabled = false;
+}
+
+function refreshWc2Options(excludeTeam) {
+  const tiers = leagueData.tiers || {};
+  const sel = document.getElementById('sel-wc2');
+  sel.innerHTML = '<option value="">— Select a team (Tier II–IV only) —</option>' +
+    [2, 3, 4].flatMap(t =>
+      (tiers[t] || [])
+        .filter(name => name !== excludeTeam)
+        .map(name => `<option value="${name}" data-tier="${t}">[T${t}] ${name}</option>`)
+    ).join('');
+}
+
+function getTierFromOption(selId) {
+  const sel = document.getElementById(selId);
+  const opt = sel.options[sel.selectedIndex];
+  return opt ? parseInt(opt.dataset.tier) : null;
+}
+
+function showPreview(which, teamName, tier) {
+  const preview = document.getElementById(`preview-${which}`);
+  const dot     = document.getElementById(`dot-${which}`);
+  const text    = document.getElementById(`preview-${which}-text`);
+  dot.style.background = TIER_COLORS[tier] || '#fff';
+  text.textContent = `${teamName} — ${TIER_LABELS[tier] || 'Unknown Tier'}`;
+  preview.classList.add('show');
+}
+
+function hidePreview(which) {
+  document.getElementById(`preview-${which}`).classList.remove('show');
+}
+
+function setStepEnabled(stepId, enabled) {
+  const el = document.getElementById(stepId);
+  el.style.opacity = enabled ? '1' : '.4';
+  el.style.pointerEvents = enabled ? 'auto' : 'none';
+}
+
+/* ─────────────────────────────────────────────
+   SUBMIT
+───────────────────────────────────────────── */
+async function submitPicks() {
+  const participantId = document.getElementById('sel-participant').value;
+  const wc1 = document.getElementById('sel-wc1').value;
+  const wc2 = document.getElementById('sel-wc2').value;
+
+  if (!participantId || !wc1 || !wc2) return;
+
+  const btn = document.getElementById('btn-submit');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Saving...';
+  hideError();
+
+  try {
+    const r = await fetch('/api/picks', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ participantId, wc1, wc2 }),
+    });
+    const data = await r.json();
+
+    if (!r.ok) {
+      showError(data.error || 'Something went wrong. Try again.');
+      btn.disabled = false;
+      btn.textContent = 'Submit My Picks';
+      return;
+    }
+
+    // Show success
+    const name = (picksStatus.participants || []).find(p => p.id === participantId)?.name || '';
+    showSuccess(name, wc1, data.wc1Tier, wc2, data.wc2Tier);
+
+    // Refresh picks status
+    picksStatus = await fetch('/api/picks').then(r => r.json());
+    renderPicksList();
+    // Update progress
+    const picked = picksStatus.pickedCount;
+    const total  = picksStatus.totalCount;
+    const pct    = total ? Math.round((picked / total) * 100) : 0;
+    document.getElementById('progress-text').textContent = `${picked} of ${total} have picked`;
+    document.getElementById('progress-pct').textContent  = `${pct}%`;
+    document.getElementById('progress-fill').style.width = `${pct}%`;
+
+    // Update dropdown to show ✓
+    const opt = document.querySelector(`#sel-participant option[value="${participantId}"]`);
+    if (opt && !opt.textContent.includes('✓')) opt.textContent += ' ✓';
+
+  } catch (e) {
+    showError('Network error. Please try again.');
+    btn.disabled = false;
+    btn.textContent = 'Submit My Picks';
+  }
+}
+
+function showSuccess(name, wc1, wc1Tier, wc2, wc2Tier) {
+  document.getElementById('form-card').style.display = 'none';
+  const card = document.getElementById('success-card');
+  card.classList.add('show');
+  document.getElementById('success-name').textContent = name;
+  document.getElementById('success-picks').innerHTML = `
+    <span class="pick-chip" style="background:${hexBg(TIER_COLORS[wc1Tier])};color:${TIER_COLORS[wc1Tier]};border:1px solid ${TIER_COLORS[wc1Tier]}40">
+      ⭐ ${wc1} (${TIER_LABELS[wc1Tier]})
+    </span>
+    <span class="pick-chip" style="background:${hexBg(TIER_COLORS[wc2Tier])};color:${TIER_COLORS[wc2Tier]};border:1px solid ${TIER_COLORS[wc2Tier]}40">
+      ⭐ ${wc2} (${TIER_LABELS[wc2Tier]})
+    </span>`;
+}
+
+function changePicks() {
+  document.getElementById('success-card').classList.remove('show');
+  document.getElementById('form-card').style.display = 'block';
+  document.getElementById('btn-submit').disabled = true;
+  document.getElementById('btn-submit').textContent = 'Submit My Picks';
+}
+
+function showError(msg) {
+  const el = document.getElementById('error-msg');
+  el.textContent = '⚠️ ' + msg;
+  el.classList.add('show');
+}
+function hideError() {
+  document.getElementById('error-msg').classList.remove('show');
+}
+
+/* ─────────────────────────────────────────────
+   COUNTDOWN
+───────────────────────────────────────────── */
+function startCountdown(targetTime) {
+  const el = document.getElementById('countdown');
+  if (countdownInterval) clearInterval(countdownInterval);
+
+  function tick() {
+    const diff = new Date(targetTime) - Date.now();
+    if (diff <= 0) {
+      el.textContent = '🔴 LOCKED';
+      clearInterval(countdownInterval);
+      // Reload to show locked view
+      setTimeout(() => location.reload(), 2000);
+      return;
+    }
+    const h = Math.floor(diff / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    el.textContent = h > 0
+      ? `${h}h ${m}m remaining`
+      : m > 0
+      ? `${m}m ${s}s remaining`
+      : `${s}s remaining`;
+  }
+  tick();
+  countdownInterval = setInterval(tick, 1000);
+}
+
+/* ─────────────────────────────────────────────
+   UTILS
+───────────────────────────────────────────── */
+function hexBg(hex) {
+  return hex + '20'; // ~12% opacity
+}
+
+init();
+</script>
+</body>
+</html>
