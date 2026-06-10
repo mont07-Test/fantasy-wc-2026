@@ -6,9 +6,6 @@
   "scripts": {
     "dev": "vercel dev"
   },
-  "dependencies": {
-    "@vercel/kv": "^1.0.1"
-  },
   "engines": {
     "node": ">=18"
   }
